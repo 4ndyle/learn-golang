@@ -1,30 +1,7 @@
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-func sendSMSToCouple(msgToCustomer, msgToSpouse string) (int, error) {
-	customerCost, customerError := sendSMS(msgToCustomer)
-	if customerError != nil {
-		return 0, customerError
-	}
-
-	spouseCost, spouseError := sendSMS(msgToSpouse)
-	if spouseError != nil {
-		return 0, spouseError
-	}
-
-	return customerCost + spouseCost, nil
- }
-
-// don't edit below this line
-
-func sendSMS(message string) (int, error) {
-	const maxTextLen = 25
-	const costPerChar = 2
-	if len(message) > maxTextLen {
-		return 0, fmt.Errorf("can't send texts over %v characters", maxTextLen)
-	}
-	return costPerChar * len(message), nil
+func getSMSErrorString(cost float64, recipient string) string {
+	return fmt.Sprintf("SMS that costs $%.2f to be sent to '%v' cannot be sent", cost, recipient)
 }

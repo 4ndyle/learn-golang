@@ -1,10 +1,15 @@
 package main
 
-func bulkSend(numMessages int) float64 {
-	var total float64 = 0
+func maxMessages(thresh int) int {
+	var cost int = 0
+	var total int = 0
+	
+	for i := 0; cost < thresh; i++ {
+		cost += 100 + i
 
-	for i := 0.0; i < float64(numMessages); i++ {
-		total += 1.0 + (0.01 * i)
+		if cost <= thresh {
+			total += 1
+		}
 	}
 
 	return total

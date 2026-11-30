@@ -1,18 +1,11 @@
 package main
 
-import "errors"
+func getMessageCosts(messages []string) []float64 {
+	res := []float64{}
 
-const (
-	planFree = "free"
-	planPro  = "pro"
-)
-
-func getMessageWithRetriesForPlan(plan string, messages [3]string) ([]string, error) {
-	if plan == "pro" {
-		return messages[:], nil
-	} else if plan == "free" {
-		return messages[:2], nil
-	} else {
-		return nil, errors.New("unsupported plan")
+	for i := 0; i < len(messages); i++ {
+		res = append(res, float64(len(messages[i])) * 0.01)
 	}
+
+	return res
 }

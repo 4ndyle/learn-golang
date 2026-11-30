@@ -1,5 +1,18 @@
 package main
 
-func getMessageWithRetries(primary, secondary, tertiary string) ([3]string, [3]int) {
-	return [3]string{primary, secondary, tertiary}, [3]int{len(primary), len(primary) + len(secondary), len(primary) + len(secondary) + len(tertiary)}
+import "errors"
+
+const (
+	planFree = "free"
+	planPro  = "pro"
+)
+
+func getMessageWithRetriesForPlan(plan string, messages [3]string) ([]string, error) {
+	if plan == "pro" {
+		return messages[:], nil
+	} else if plan == "free" {
+		return messages[:2], nil
+	} else {
+		return nil, errors.New("unsupported plan")
+	}
 }

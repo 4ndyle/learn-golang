@@ -1,16 +1,19 @@
 package main
 
-func maxMessages(thresh int) int {
-	var cost int = 0
-	var total int = 0
-	
-	for i := 0; cost < thresh; i++ {
-		cost += 100 + i
+func getMaxMessagesToSend(costMultiplier float64, budgetInPennies int) int {
+	actualCostInPennies := 1.0
+	maxMessagesToSend := 1
+	balance := float64(budgetInPennies) - actualCostInPennies
 
-		if cost <= thresh {
-			total += 1
-		}
+	for balance > 0 {
+		actualCostInPennies *= costMultiplier
+		balance -= actualCostInPennies
+		maxMessagesToSend++
 	}
 
-	return total
+	if balance < 0 {
+		maxMessagesToSend--
+	}
+
+	return maxMessagesToSend
 }

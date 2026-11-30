@@ -1,19 +1,23 @@
 package main
 
-func getMaxMessagesToSend(costMultiplier float64, budgetInPennies int) int {
-	actualCostInPennies := 1.0
-	maxMessagesToSend := 1
-	balance := float64(budgetInPennies) - actualCostInPennies
+import "fmt"
 
-	for balance > 0 {
-		actualCostInPennies *= costMultiplier
-		balance -= actualCostInPennies
-		maxMessagesToSend++
+func fizzbuzz() {
+	for i := 1; i <= 100; i++ {
+		if i % 3 == 0 && i % 5 == 0 {
+			fmt.Println("fizzbuzz")
+		} else if i % 3 == 0 {
+			fmt.Println("fizz")
+		} else if i % 5 == 0 {
+			fmt.Println("buzz")
+		} else {
+			fmt.Println(i)
+		}
 	}
+}
 
-	if balance < 0 {
-		maxMessagesToSend--
-	}
+// don't touch below this line
 
-	return maxMessagesToSend
+func main() {
+	fizzbuzz()
 }

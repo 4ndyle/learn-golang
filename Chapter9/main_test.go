@@ -2,33 +2,36 @@ package main
 
 import (
 	"fmt"
+	"reflect"
 	"testing"
 )
 
-func Test(t *testing.T) {
+func TestTagMessages(t *testing.T) {
 	type testCase struct {
-		messages    []string
-		expected    []float64
-		expectedCap int
+		messages []sms
+		expected [][]string
 	}
 
 	runCases := []testCase{
 		{
-			[]string{"Welcome to the movies!", "Enjoy your popcorn!"},
-			[]float64{0.22, 0.19},
-			2,
+			messages: []sms{{id: "001", content: "Urgent, please respond!"}, {id: "002", content: "Big sale on all items!"}},
+			expected: [][]string{{"Urgent"}, {"Promo"}},
 		},
 		{
-			[]string{"I don't want to be here anymore", "Can we go home?", "I'm hungry", "I'm bored"},
-			[]float64{0.31, 0.15, 0.1, 0.09},
-			4,
+			messages: []sms{{id: "003", content: "Enjoy your day"}},
+			expected: [][]string{{}},
 		},
 	}
 
 	submitCases := append(runCases, []testCase{
-		{[]string{}, []float64{}, 0},
-		{[]string{""}, []float64{0}, 1},
-		{[]string{"Hello", "Hi", "Hey"}, []float64{0.05, 0.02, 0.03}, 3},
+		{
+			messages: []sms{{id: "004", content: "Sale! Don't miss out on these urgent promotions!"}},
+			expected: [][]string{{"Urgent", "Promo"}},
+		},
+		{
+			messages: []sms{{id: "005", content: "i nEEd URgEnt help, my FROZEN FLAME was used"}, {id: "006", content: "wAnt to saLE 200x heavy leather"}},
+			expected: [][]string{{"Urgent"}, {"Promo"}},
+		},
 	}...)
 
 	testCases := runCases
@@ -37,37 +40,41 @@ func Test(t *testing.T) {
 	}
 
 	skipped := len(submitCases) - len(testCases)
+
 	passCount := 0
 	failCount := 0
 
 	for _, test := range testCases {
-		output := getMessageCosts(test.messages)
-		if !slicesEqual(output, test.expected) || cap(output) != test.expectedCap {
+		actual := tagMessages(test.messages, tagger)
+		if len(actual) != len(test.expected) {
 			failCount++
 			t.Errorf(`---------------------------------
-Test Failed:
-%v
-Expecting:
-%v
-expected cap: %v
-Actual:
-%v
-actual cap: %v
+Test Failed for length of returned sms slice
+Expecting: %v
+Actual:    %v
 Fail
-`, sliceWithBullets(test.messages), sliceWithBullets(test.expected), test.expectedCap, sliceWithBullets(output), cap(output))
-		} else {
-			passCount++
-			fmt.Printf(`---------------------------------
-Test Passed:
-%v
-Expecting:
-%v
-expected cap: %v
-Actual:
-%v
-actual cap: %v
+`, len(test.expected), len(actual))
+			continue
+		}
+
+		for i, msg := range actual {
+			if !reflect.DeepEqual(msg.tags, test.expected[i]) {
+				failCount++
+				t.Errorf(`---------------------------------
+Test Failed for message ID %s
+Expecting: %v
+Actual:    %v
+Fail
+`, msg.id, test.expected[i], msg.tags)
+			} else {
+				passCount++
+				fmt.Printf(`---------------------------------
+Test Passed for message ID %s
+Expecting: %v
+Actual:    %v
 Pass
-`, sliceWithBullets(test.messages), sliceWithBullets(test.expected), test.expectedCap, sliceWithBullets(output), cap(output))
+`, msg.id, test.expected[i], msg.tags)
+			}
 		}
 	}
 
@@ -77,36 +84,6 @@ Pass
 	} else {
 		fmt.Printf("%d passed, %d failed\n", passCount, failCount)
 	}
-}
-
-func sliceWithBullets[T any](slice []T) string {
-	if slice == nil {
-		return "  <nil>"
-	}
-	if len(slice) == 0 {
-		return "  []"
-	}
-	output := ""
-	for i, item := range slice {
-		form := "  - %#v\n"
-		if i == (len(slice) - 1) {
-			form = "  - %#v"
-		}
-		output += fmt.Sprintf(form, item)
-	}
-	return output
-}
-
-func slicesEqual(a, b []float64) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i, v := range a {
-		if v != b[i] {
-			return false
-		}
-	}
-	return true
 }
 
 // withSubmit is set at compile time depending

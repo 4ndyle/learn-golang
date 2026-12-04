@@ -1,27 +1,25 @@
 package main
 
-func countReports(numSentCh chan int) int {
-	var total int = 0
-	
-	for {
-		reportsSent, ok := <-numSentCh
+func concurrentFib(n int) []int {
+	numsQueue := make(chan int)
+	go fibonacci(n, numsQueue)
 
-		if !ok {
-			break
-		}
+	res := []int{}
 
-		total += reportsSent
+	for num := range numsQueue {
+		res = append(res, num)
 	}
 
-	return total
+	return res
 }
 
 // don't touch below this line
 
-func sendReports(numBatches int, ch chan int) {
-	for i := 0; i < numBatches; i++ {
-		numReports := i*23 + 32%17
-		ch <- numReports
+func fibonacci(n int, ch chan int) {
+	x, y := 0, 1
+	for i := 0; i < n; i++ {
+		ch <- x
+		x, y = y, x+y
 	}
 	close(ch)
 }
